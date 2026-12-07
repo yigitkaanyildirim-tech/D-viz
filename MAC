@@ -1,0 +1,42 @@
+name: Mac ve Windows Paketleme
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'Döviz.py'
+
+jobs:
+  macos-paket:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Kütüphaneleri Kur
+        run: pip install pandas requests openpyxl pyinstaller
+      - name: macOS .app Oluştur
+        run: |
+          pyinstaller --noconfirm --windowed --name "Doviz_Kur_Sistemi" "Döviz.py"
+          cd dist && zip -r ../Doviz_Kur_Sistemi_macOS.zip Doviz_Kur_Sistemi.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Doviz_Kur_Sistemi_macOS
+          path: Doviz_Kur_Sistemi_macOS.zip
+
+  windows-paket:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Kütüphaneleri Kur
+        run: pip install pandas requests openpyxl pyinstaller
+      - name: Windows .exe Oluştur
+        run: pyinstaller --noconfirm --onefile --windowed --name "Doviz_Kur_Sistemi" "Döviz.py"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Doviz_Kur_Sistemi_Windows
+          path: dist/Doviz_Kur_Sistemi.exe
